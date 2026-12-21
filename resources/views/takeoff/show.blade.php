@@ -114,6 +114,9 @@ if (!function_exists('evalTakeoffExpr')) {
                 <button type="button" class="btn btn-outline-secondary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#addSectionModal">
                     <i class="fa-solid fa-layer-group me-1"></i> Add Section
                 </button>
+                <button type="button" class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#aiTakeoffModal">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI Takeoff from Drawing
+                </button>
             @endif
             @if($takeoff->sections->flatMap->items->count() > 0)
                 @if(strtolower($takeoff->sheet_type) === 'rebar_schedule' || strtolower($takeoff->category) === 'rebar')
@@ -484,6 +487,55 @@ if (!function_exists('evalTakeoffExpr')) {
 
 </div>{{-- /container-fluid --}}
 
+
+{{-- ── AI Takeoff from Drawing Modal ───────────────────────────── --}}
+@if($canEdit)
+<div class="modal fade" id="aiTakeoffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="{{ route('takeoff.ai.analyze', $takeoff) }}" method="POST" enctype="multipart/form-data" class="modal-content" id="aiTakeoffForm">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>AI Takeoff from Drawing</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Upload a drawing. Claude reads the dimensions and schedules and prepares the takeoff rows
+                    @if(strtolower($takeoff->sheet_type) === 'rebar_schedule' || strtolower($takeoff->category) === 'rebar')
+                        (bar dia, cutting length, no. of bars, members, kg).
+                    @else
+                        (element, L × W × H × count, quantity, unit).
+                    @endif
+                    You review and edit everything before it is saved.
+                </p>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Drawing file <span class="text-danger">*</span></label>
+                    <input type="file" name="drawing" class="form-control form-control-sm" required accept=".pdf,.png,.jpg,.jpeg,.webp">
+                    <div class="form-text">PDF up to 30 MB (best), or PNG/JPG up to 5 MB. Fewer pages per upload = better accuracy.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Instructions <span class="text-muted">(Optional)</span></label>
+                    <textarea name="notes" rows="3" class="form-control form-control-sm"
+                              placeholder="e.g. Only measure ground floor columns and beams. Dimensions are in mm. Slab thickness 150 mm."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-sm btn-primary" id="aiTakeoffSubmit">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Read Drawing
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById('aiTakeoffForm')?.addEventListener('submit', function () {
+        const b = document.getElementById('aiTakeoffSubmit');
+        b.disabled = true;
+        b.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Reading drawing… (can take 1–5 min)';
+    });
+</script>
+@endif
 
 {{-- ── Add Section Modal ────────────────────────────────────────── --}}
 @if($canEdit)

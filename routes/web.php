@@ -1175,6 +1175,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('takeoff/{takeoff}/rebar-cut-optimize', [App\Http\Controllers\TakeoffController::class, 'rebarCutOptimize'])->name('takeoff.rebar-cut-optimize');
     Route::post('takeoff/{takeoff}/rebar-erp-convert', [App\Http\Controllers\TakeoffController::class, 'rebarConvertToErpPlan'])->name('takeoff.rebar-erp-convert');
 
+    // AI Takeoff from drawing (Claude API)
+    Route::post('takeoff/{takeoff}/ai-takeoff', [App\Http\Controllers\AiTakeoffController::class, 'analyze'])->name('takeoff.ai.analyze');
+    Route::get('takeoff/{takeoff}/ai-takeoff/{token}', [App\Http\Controllers\AiTakeoffController::class, 'review'])->name('takeoff.ai.review');
+    Route::post('takeoff/{takeoff}/ai-takeoff/{token}/import', [App\Http\Controllers\AiTakeoffController::class, 'import'])->name('takeoff.ai.import');
+
     // ERP Plans
     Route::resource('erp-plans', App\Http\Controllers\ErpPlanController::class);
 
